@@ -1,0 +1,18 @@
+# Your own configuration and secrets never go to the repository
+config.toml
+*.key
+*token*
+api_key
+.env
+.env.*
+!config.example.toml
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Runtime data
+data/
+*.log

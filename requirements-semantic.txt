@@ -1,0 +1,4 @@
+# Only for the optional search by meaning. Puente works without these.
+numpy>=1.26
+fastembed>=0.7
+pypdf>=6.16      # older versions have known ways to hang or exhaust memory with a hostile PDF

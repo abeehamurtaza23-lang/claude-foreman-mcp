@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Question or open discussion / Pregunta o charla
+    url: https://github.com/luisRayuso/claude-foreman-mcp/discussions
+    about: Ask, share how you use it, or propose ideas before opening an issue.
+  - name: Security problem / Problema de seguridad
+    url: https://github.com/luisRayuso/claude-foreman-mcp/security/advisories/new
+    about: Report privately. Do not open a public issue.

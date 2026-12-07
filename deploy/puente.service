@@ -1,0 +1,37 @@
+# Example systemd unit. Adapt user, paths and then:
+#   sudo cp deploy/puente.service /etc/systemd/system/puente.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now puente
+# Run it with a dedicated, unprivileged user (never root).
+
+[Unit]
+Description=Puente - MCP bridge between Claude and Claude Code
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=puente
+Group=puente
+WorkingDirectory=/home/puente/puente
+Environment=PUENTE_CONFIG=/home/puente/puente/config.toml
+# Separate Claude Code credentials for the service, so an interactive
+# session of the same user cannot invalidate them.
+Environment=CLAUDE_CONFIG_DIR=/home/puente/.claude-service
+ExecStart=/home/puente/puente/.venv/bin/python -m puente.server
+Restart=on-failure
+RestartSec=5
+# Extra walls: the permission filter is a safety net, these are enforced by Linux.
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=full
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+UMask=0077
+# Never put keys here as Environment=...: any local user can read them with
+# "systemctl show". Puente reads them from files (see README).
+
+[Install]
+WantedBy=multi-user.target

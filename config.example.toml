@@ -1,0 +1,129 @@
+# Puente - example configuration
+# Copy this file to config.toml and adapt it to YOUR machine.
+# Never write secrets here: the API key and the Telegram token go in
+# environment variables or in files readable only by your user (chmod 600).
+
+[server]
+host = "127.0.0.1"          # keep it local and publish it through HTTPS (see deploy/)
+port = 8090
+language = "en"             # "en" or "es": language of the messages you receive
+timezone = "UTC"            # e.g. "Europe/Madrid"; used by reminders
+data_dir = "~/.local/share/puente"
+# API key that every MCP request must carry (header x-api-key or Authorization: Bearer).
+# Either set PUENTE_API_KEY or point to a private file:
+api_key_file = "~/.config/puente/api_key"
+
+[telegram]
+# Optional. Without Telegram, risky actions can only be approved from the chat
+# with authorize_changes. Token: PUENTE_TELEGRAM_TOKEN or a private file.
+# token_file = "~/.config/puente/telegram_token"
+# chat_id = "123456789"     # your own chat id: the bot only obeys this chat
+approval_timeout = 1800     # seconds to wait for your YES/NO before giving up
+
+[filter]
+# Folders that are never written, whatever happens. Add the folder where Puente
+# itself is installed, so Claude can never change its own filter.
+forbidden_paths = ["/etc", "/root", "/var/lib", "~/puente"]
+# Folders whose content is never read nor written (keys, certificates, the
+# Claude Code login of the service...).
+secret_paths = ["~/.ssh", "~/.config/puente", "~/.claude", "~/.claude-service"]
+# Folders outside the projects that may be READ (never written).
+readable_system_paths = []
+# Exact commands that are always allowed (compared word by word). Careful: a
+# command that runs files of the project (npm test, make, a script) lets Claude run
+# anything, because it can edit those files first.
+bash_whitelist = []
+# Running the project's python scripts on its own is off by default. Even if you turn
+# it on, a script written or changed since Puente started (or a module next to it)
+# is always asked to you, and the optional AI reviewer can never approve it. A script
+# can still do things you did not expect: leave it off unless you need it.
+allow_python_scripts = false
+# WebSearch runs on its own in non-production projects. WebFetch (opening a web
+# address) is always asked: an address can carry data out (?data=...).
+allow_web_research = true
+desktop_key_minutes = 20       # how long authorize_changes lasts
+
+[claude]
+# cli_path = "/home/you/.local/bin/claude"   # leave empty to let the SDK find it
+# model = ""                                 # empty = Claude Code default
+max_turns = 120
+
+[reviewer]
+# Optional: a second Claude call that decides harmless actions so you are asked less.
+enabled = false
+# model = ""
+timeout = 60
+
+[tasks]
+max_parallel = 1     # background tasks running at the same time
+timeout = 3600       # seconds before a background task is stopped
+
+# One block per folder Claude may work in.
+[[projects]]
+name = "sandbox"
+path = "/home/you/projects/sandbox"
+production = false
+description = "Test folder: start here"
+
+# [[projects]]
+# name = "my-website"
+# path = "/var/www/my-website"
+# production = true          # every change in a production project is asked first
+# description = "Public website"
+
+# ---------------------------------------------------------------------------
+# Search in all your places at once (read only). Nothing here is required.
+# The first search in a site builds an index of FILE NAMES (name, size, date);
+# it is refreshed by itself after refresh_minutes. Files are never opened.
+# Never listed: .env, keys, hidden folders, your filter's forbidden/secret paths, links.
+[search]
+max_results = 25            # most results one search can return (1-200)
+
+# A folder of this machine, or a NAS / network drive already mounted on it.
+# [[search.sites]]
+# name = "documents"
+# kind = "local"
+# path = "/home/you/Documents"
+# description = "My documents"
+# types = ["documents", "photos"]      # or ["all"]; add extensions = ["dwg"] if you need more
+# exclude_dirs = ["backups"]           # folder NAMES to skip, anywhere in the tree
+# semantic = false                     # true = also search by meaning (see [semantic])
+
+# Another machine reached by SSH (a NAS, a server). Use a user that can only READ, and
+# a key that is only for this. The remote machine needs GNU find. Connect once by hand
+# first so its fingerprint is in ~/.ssh/known_hosts (Puente refuses unknown hosts).
+# [[search.sites]]
+# name = "nas"
+# kind = "ssh"
+# host = "nas.example.org"
+# user = "reader"
+# port = 22
+# key_file = "~/.config/puente/nas_key"   # chmod 600; Puente adds it to secret_paths by itself
+# path = "/volume1/documents"
+
+# Google Drive, OneDrive, Dropbox... through rclone, with YOUR rclone remote
+# (create it with `rclone config`; for Drive choose the read-only scope).
+# Only OneDrive/Dropbox are untested: they work the same way, through rclone.
+# [[search.sites]]
+# name = "drive"
+# kind = "rclone"
+# remote = "gdrive:"                      # or "gdrive:Some/Folder"
+# # rclone_config = "~/.config/rclone/rclone.conf"
+
+# ---------------------------------------------------------------------------
+# OPTIONAL: search by what the documents SAY (needs: pip install -r requirements-semantic.txt).
+# Only for "local" sites with semantic = true. Build the index with:
+#     python -m puente.semantic index
+# It reads the documents (never changes them), cuts them in pieces and turns each piece into
+# numbers with an embedding model. Pieces that look like a key or a password are skipped.
+# The index holds numbers and file names, not the text.
+# [semantic]
+# enabled = true
+# provider = "fastembed"      # fastembed (light, local) | sentence-transformers (heavy, local) | http
+# model = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+# # http: any OpenAI-compatible /v1/embeddings (Ollama, LM Studio, OpenAI...). The text of your
+# # documents is sent there: use your own machine or a service you trust.
+# # url = "http://localhost:11434/v1/embeddings"
+# # api_key_env = "MY_EMBEDDING_KEY"   # NAME of an environment variable, never the key itself
+# max_file_mb = 20
+# min_score = 0.0           # hide results below this closeness (0-1)
